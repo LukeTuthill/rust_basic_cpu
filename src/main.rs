@@ -80,13 +80,13 @@ impl CPU {
         self.registers[x as usize] += self.registers[y as usize];
     }
 
-    // fn sub(&mut self, x: u8, value: u8) {
-    //     self.registers[x as usize] -= value;
-    // }
+    fn reg_sub(&mut self, x: u8, y: u8) {
+        self.registers[x as usize] -= self.registers[y as usize];
+    }
 
-    // fn reg_sub(&mut self, x: u8, y: u8) {
-    //     self.registers[x as usize] -= self.registers[y as usize];
-    // }
+    fn reg_subn(&mut self, x: u8, y: u8) {
+        self.registers[x as usize] = self.registers[y as usize] - self.registers[x as usize];
+    }
 
     fn reg_or(&mut self, x: u8, y: u8) {
         self.registers[x as usize] |= self.registers[y as usize];
@@ -98,6 +98,14 @@ impl CPU {
 
     fn reg_xor(&mut self, x: u8, y: u8) {
         self.registers[x as usize] ^= self.registers[y as usize];
+    }
+
+    fn right_shift(&mut self, x: u8) {
+        self.registers[x as usize] >>= 1;
+    }
+
+    fn left_shift(&mut self, x: u8) {
+        self.registers[x as usize] <<= 1;
     }
 
     fn decode_and_run_opcode(&mut self, opcode: u16) -> bool {
@@ -165,7 +173,19 @@ impl CPU {
                 }
                 0x4 => {
                     self.reg_add(x, y);
-                }
+                },
+                0x5 => {
+                    self.reg_sub(x, y);
+                },
+                0x6 => {
+                    self.right_shift(x);
+                },
+                0x7 => {
+                    self.reg_subn(x, y);
+                },
+                0x8 => {
+                    self.left_shift(x);
+                },
                 _ => {
                     todo!("opcode: {:04x}", opcode)
                 }
